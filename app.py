@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # Okul360 - LAN edition. Python standard library only.
-import os, json, sqlite3, hashlib, secrets, hmac, time, datetime, threading
+import os, sys, json, sqlite3, hashlib, secrets, hmac, time, datetime, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 DB = BASE / "data" / "okul360.db"
 HOST = os.environ.get("OKUL360_HOST", "0.0.0.0")
 PORT = int(os.environ.get("OKUL360_PORT", "8765"))
@@ -64,6 +64,7 @@ def init():
         CREATE TABLE IF NOT EXISTS trips(id INTEGER PRIMARY KEY, title TEXT NOT NULL, day TEXT NOT NULL, destination TEXT DEFAULT '', classroom_id INTEGER, purpose TEXT DEFAULT '', transport TEXT DEFAULT '', responsible TEXT DEFAULT '', notes TEXT DEFAULT '', created_by INTEGER, created_at TEXT);
         CREATE TABLE IF NOT EXISTS student_call_groups(student_id INTEGER PRIMARY KEY, session_name TEXT NOT NULL DEFAULT 'Sabahçı', updated_by INTEGER, updated_at TEXT, FOREIGN KEY(student_id) REFERENCES students(id));
         CREATE TABLE IF NOT EXISTS student_calls(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, classroom_id INTEGER, created_by INTEGER, created_at TEXT, status TEXT DEFAULT 'Çağrılıyor', acknowledged_by INTEGER, acknowledged_at TEXT, FOREIGN KEY(student_id) REFERENCES students(id));
+        CREATE TABLE IF NOT EXISTS classroom_devices(id INTEGER PRIMARY KEY, classroom_id INTEGER NOT NULL, device_name TEXT DEFAULT '', pairing_code TEXT UNIQUE NOT NULL, device_token TEXT UNIQUE, active INTEGER DEFAULT 1, created_at TEXT, last_seen TEXT, FOREIGN KEY(classroom_id) REFERENCES classrooms(id));
         """)
         # Safe additive migrations: preserve the existing database and records.
         cols={r[1] for r in c.execute('PRAGMA table_info(students)')}
@@ -97,6 +98,91 @@ def init():
         ('UP_AILE_KATILIM','Aile Katılımı Tercih Formu','Aile','EK 12 · AİLE KATILIMI TERCİH FORMU\nVeli adı soyadı: {{veli}}\tTarih: {{tarih}}\n\nUygun olduğunuz etkinlikleri işaretleyiniz:\n[ ] Gezilerde yardım edebilirim.\n[ ] Çay ve diğer özel toplantılara yardım edebilirim.\n[ ] Malzeme ve araç hazırlamak için düzenli gelebilirim.\n[ ] Öykü anlatabilirim.\n[ ] Oyun etkinliklerinde görev alabilirim.\n[ ] Deneylerde görev alabilirim.\n[ ] Müzik etkinliklerinde görev alabilirim, enstrüman çalabilirim.\n[ ] Tiyatro / drama etkinliklerinde görev alabilirim.\n[ ] Resim, deniz kabuğu gibi koleksiyonumu çocuklara gösterebilirim.\n[ ] Meslek tanıtımlarında görev alabilirim.\n[ ] Yemek pişirme, dikiş dikme gibi özel ilgilerimi paylaşabilirim.\n[ ] Eğitim ortamının hazırlanmasında yardım edebilirim.\n[ ] Evcil hayvanlarımı kuruma getirebilirim.\n[ ] Bilgisayar etkinliklerinde görev alabilirim.\n[ ] Diğer: ______________________________\nEk açıklama / uygun günler: ______________________________\n'),
         ('UP_AYLIK_PLAN','Aylık Plan Kontrol Çizelgesi','Planlama','EK 18 · AYLIK PLAN KONTROL ÇİZELGESİ\nÖğretmen: {{ogretmen}}\tEğitim yılı: {{egitim_yili}}\nAylar: Eylül | Ekim | Kasım | Aralık | Ocak | Şubat | Mart | Nisan | Mayıs | Haziran\nHer ay için ilgili beceri/eğilim/değer/okuryazarlık kazanımının planlandığını işaretleyiniz.\n\nKAVRAMSAL BECERİLER\nTemel: Saymak; Okumak; Yazmak-çizmek; Bulmak-seçmek; Belirlemek-işaret etmek; Ölçmek-sunmak; Çevirmek-kaydetmek.\nBütünleşik: Çelişki giderme; Gözlemleme; Özetleme; Çözümleme; Sınıflandırma; Bilgi toplama; Karşılaştırma; Sorgulama; Genelleme; Çıkarım; Gözleme dayalı tahmin; Yorumlama; Yansıtma; Muhakeme; Tümevarım; Tümdengelim; Değerlendirme; Sentezleme.\nİleri düzey: Problem çözme; Eleştirel düşünme.\n\nEĞİLİMLER\nBenlik: Merak; Bağımsızlık; Azim ve kararlılık; Kendine inanma; Kendine güvenme.\nSosyal: Empati; Sorumluluk; Girişkenlik; Güven; Oyuns everlik.\nEntelektüel: Odaklanma; Yaratıcılık; Açık fikirlilik; Analitik düşünme; Merak ettiği soruları sorma; Özgün düşünme.\n\nALAN BECERİLERİ\nTürkçe: Dinleme/izleme; Okuma; Konuşma; Erken okuryazarlık.\nMatematik: Sayma; Matematiksel muhakeme; Matematiksel problem çözme; Matematiksel temsil; Veriyle çalışma ve karar verme.\nFen: Bilimsel gözlem; Sınıflandırma; Tahmin; Operasyonel tanımlama; Deney; Çıkarım; Model; Kanıt; Sorgulama.\nSosyal: Zaman; Kanıtla sorgulama; Değişim/süreklilik; Sosyal katılım; Mekânsal düşünme; Coğrafi sorgulama/gözlem; Harita; Grafik/tablo; Eleştirel-sosyolojik düşünme; Finans.\nHareket ve sağlık; Sanat; Müzik becerileri.\n\nSOSYAL-DUYGUSAL: Benlik; Sosyal yaşam; Ortak/birleşik beceriler.\nDEĞERLER: Adalet; Aile bütünlüğü; Çalışkanlık; Dostluk; Duyarlılık; Dürüstlük; Estetik; Mahremiyet; Merhamet; Mütevazılık; Özgürlük; Sabır; Sağlıklı yaşam; Saygı; Sevgi; Sorumluluk; Tasarruf; Temizlik; Vatanseverlik; Yardımseverlik.\nOKURYAZARLIK: Bilgi; Dijital; Görsel; Kültür; Vatandaşlık; Veri; Sürdürülebilirlik okuryazarlığı.\nGENEL DEĞERLENDİRME:\n'),
         ]
+        uploaded_templates.extend([
+        ('UP_EMERGENCY_FORM','Acil Durumlarda Başvuru Formu (EK-3)','Öğrenci ve aile', '''{{okul}} · EK-3
+ACİL DURUMLARDA BAŞVURU FORMU
+
+ÇOCUĞUN
+Adı Soyadı: {{ogrenci}}
+
+ACİL DURUMLARDA BAŞVURULACAK ADRES VE TELEFONLAR
+
+ÇOCUĞUN ANNESİ
+Adı Soyadı: {{anne}}
+Ev Adresi: {{adres}}
+Ev Telefonu: 
+İş Adresi: 
+İş Telefonu: 
+Cep Telefonu: {{anne_tel}}
+Açıklamalar:
+
+ÇOCUĞUN BABASI
+Adı Soyadı: {{baba}}
+Ev Adresi: {{adres}}
+Ev Telefonu: 
+İş Adresi: 
+İş Telefonu: 
+Cep Telefonu: {{baba_tel}}
+Açıklamalar:
+
+ANNE BABA DIŞINDA ARANILACAK ÜÇÜNCÜ ŞAHIS
+Adı Soyadı: {{acil_kisi}}
+Yakınlık derecesi: {{acil_yakinlik}}
+Ev Adresi: 
+Ev Telefonu: 
+İş Adresi: 
+İş Telefonu: 
+Cep Telefonu: {{acil_tel}}
+Açıklamalar:
+
+OKULA GELİŞ VE DÖNÜŞ DURUMU
+Aile: 
+Servis: 
+Diğer: 
+
+Tarih: {{tarih}}
+Velisinin imzası: ____________________
+Adı Soyadı: {{veli}}'''),
+        ('UP_APPLICATION_EK1A','Okul Öncesi Eğitim Kurumlarına Başvuru Formu (EK 1/a)','Öğrenci ve aile', '''(EK 1/a)
+OKUL ÖNCESİ EĞİTİM KURUMLARINA BAŞVURU FORMU
+
+ÇOCUĞUN
+Adı-Soyadı: {{ogrenci}}
+Doğum Yeri ve Tarihi: {{dogum_yeri}} / {{dogum}}
+Cinsiyeti: {{cinsiyet}}
+Okula Başlama Tarihi: {{baslama}}
+Ev Adresi ve Telefonu: {{adres}} / {{telefon}}
+Kan Grubu: {{kan_grubu}}
+Sağlık Kontrollerini Yapan Hastane veya Doktorun Adı: {{saglik_kurumu}}
+Nüfusa Kayıtlı Olduğu Yer: {{nufus_yeri}}
+En Son İkametgâh Adresi: {{adres}}
+
+ANNE
+Adı-Soyadı: {{anne}}
+Doğum Tarihi: {{anne_dogum}}
+En Son Mezun Olduğu Okul: {{anne_egitim}}
+Mesleği ve Açık İş Adresi: {{anne_meslek}}
+Aylık Geliri: {{anne_gelir}}
+Çalışma Saatleri: {{anne_calisma}}
+Ev Adresi ve Telefonu: {{adres}} / {{anne_tel}}
+Sağ-Ölü: {{anne_durum}}
+Öz-Üvey: {{anne_oz_uevey}}
+
+BABA
+Adı-Soyadı: {{baba}}
+Doğum Tarihi: {{baba_dogum}}
+En Son Mezun Olduğu Okul: {{baba_egitim}}
+Mesleği ve Açık İş Adresi: {{baba_meslek}}
+Aylık Geliri: {{baba_gelir}}
+Çalışma Saatleri: {{baba_calisma}}
+Ev Adresi ve Telefonu: {{adres}} / {{baba_tel}}
+Sağ-Ölü: {{baba_durum}}
+Öz-Üvey: {{baba_oz_uevey}}
+
+Tarih: {{tarih}}
+Veli imzası: ____________________'''),
+        ('UP_PRESCHOOL_PARENT_CONTRACT', 'Okul Öncesi Veli Sözleşme Örneği (yüklenen örnek)', 'Sözleşme', 'OKUL ÖNCESİ VELİ SÖZLEŞME ÖRNEĞİ\n\nİş bu sözleşme, {{okul}} müdürlüğü ile {{ogrenci}}’nın velisi olan {{veli}}’nın arasında okul öncesi eğitim alacak çocuğun eğitimine yönelik olarak karşılıklı yükümlülükleri belirlemek amacıyla düzenlenmiştir.\n\n1-Çorum İl Milli Eğitim Müdürlüğü İl Ücret Tespit Komisyonu tarafından {{egitim_yili}} eğitim-öğretim yılı için belirlenen sabahçı yemekli aylık ücret …………………. TL’dir.\n2-Veli belirlenen ücreti her ayın 15 ini takip eden ilk üç iş günü içinde okula ait banka hesap numarasına yatırıp, dekontunu okul yönetimine verir.\n3- Veli, okul yönetimince belirlenen eğitim şekline uymak zorundadır.\n4- Eylül ayı ile yarıyıl tatilinde aylık ücret tam olarak tahsil edilir.\n5- Haziran ayı ile 15 günden fazla rapora dayalı devamsızlık durumunda ise katkı payı alınmaz.\n6-Yönetmeliğin 7. Maddesinde belirtilen durumlara istinaden bir seferde 15 günden fazla süre ile eğitim-öğretime ara verilmesi durumlarında, alınan katkı payı bir sonraki ayın katkı payına sayılır.\n7- Çocuğu okula kayıt yaptırdığı halde hiçbir hizmet almadan kayıttan vazgeçilmesi halinde alınan katkı payı iade edilir.\n8-Çocukların devamsızlığından okul yönetimi haberdar edilir. Bulaşıcı bir hastalık nedeniyle okula gelmeyen çocuklar, hastalık sonrasında "okula devamında sakınca olmadığına dair sağlık kuruluşlarından alınan tabip raporu getirmek zorundadır. Çocukların kullandıkları ilaçların takibi veli tarafından yapılmak zorundadır. Bu konuda okul yönetiminden ve öğretmenden talepte bulunulamaz.\n9- Devamsızlık yapan çocukla ilgili olarak bu yönetmeliğin 18. Maddesinin 2. Fıkrasının (b) bendi gereği işlem yapılır. Hizmet aldığı halde katkı payı ödemeyen veliler için, alacağın tahsiline yönelik genel hükümler çerçevesinde işlem yapılır.\n10-Okul Öncesi Eğitim Programı gereğince yapılması gereken ve okulun bulunduğu belediye hudutları içerisinde gerçekleştirilecek müze ziyareti, tiyatro vb. sosyal etkinlikler ilgili mevzuatına göre yapılır.\n11-Okul yönetimince gerekli görülerek yakın çevre inceleme gezisi ve benzeri eğitim etkinliklerinin ücreti veli tarafından ayrıca karşılanır.\n12-Çocuklara maddi değeri yüksek olan kolye, küpe ve benzeri süs eşyaları takılmaz. Üzerinde isim yazılmayan çocuğa ait eşyanın ve izinsiz takılan süs eşyalarının kaybolması durumunda, öğretmen ya da okul yönetimi sorumlu değildir.\n13- Veli, okul yönetimi ve öğretmenin izni olmadan etkinlik sınıflarına giremez. Ancak, istekli olması durumunda önceden belirlenecek bir program doğrultusunda eğitim etkinliklerine katılabilir.\n14-Veli okul yönetimi ve grup öğretmenlerinin düzenlediği toplantılara katılmak zorundadır.\n15-Veli çocuğunu zamanında okula getirmek ve eğitim bitiminde okuldan almakla yükümlüdür.\n16-Okul yönetimi çocukları, sadece yönetmeliğin ekinde yer alan EK-1 Acil Durumlarda Başvuru Formunda belirtilen kişilere teslim eder. Zorunlu hallerde çocukların, EK-1 de belirtilen kişiler dışındaki şahıslar tarafından teslim alınması istenmesi durumunda, velinin okul yönetimine yazılı beyanda bulunması zorunludur.\n17- Veli, okul yönetiminin gerekli gördüğü durumlarda, çocuğunun sağlık taramasını, gerekirse tedavisini yaptırmak zorundadır.\n18. Bu sözleşmede belirtilmeyen hususlarda yönetmelik hükümleri uygulanır.\n19-Sözleşmede belirtilen hususlarla ilgili yaşanacak uyuşmazlık halinde Çorum ilindeki mahkemeler yetkilidir.\n\nİş bu sözleşme 20 madde olup …../…./20.. tarihinde iki nüsha olarak düzenlenmiş ve taraflarca imza edilmiştir.\n\nÖğrenci Velisi                                      Okul Müdürü\nAdı Soyadı: {{veli}}                                …………………………\nİmzası:                                             İmza:\n\n* Bu sözleşmeye yönetmelik maddelerine aykırı olmamak kaydıyla okul yönetimince gerektiğinde madde eklenebilir.\n\nKaynak belge: yüklenen 2024-2025 okul öncesi veli sözleşme örneği. Bu örnek, kaynak belgedeki hükümler korunarak okul adı ve eğitim yılı alanları otomatikleştirilmiştir. İmzaya açılmadan önce güncel mevzuat ve kurum uygulamasıyla idarece kontrol edilmelidir.'),
+        ])
         for row in uploaded_templates: c.execute('INSERT OR IGNORE INTO document_templates(code,title,category,body) VALUES(?,?,?,?)',row)
 
 def log(c, uid, action, entity, eid=None):
@@ -117,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def body(self):
         n=int(self.headers.get("Content-Length","0"))
-        if n>2_000_000: raise ValueError("İstek boyutu sınırı aşıldı")
+        if n>3_500_000: raise ValueError("İstek boyutu sınırı aşıldı")
         return json.loads(self.rfile.read(n) or b"{}")
     def user(self):
         sid=self.headers.get("Cookie","").replace("okul360=","").split(";")[0].strip()
@@ -131,7 +217,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         p=urlparse(self.path)
         if p.path=="/" or p.path=="/index.html":
-            data=(BASE/"static"/"index.html").read_bytes()
+            index_path=BASE/"static"/"index.html"
+            if not index_path.exists(): index_path=BASE/"index.html"
+            data=index_path.read_bytes()
             self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
         if p.path.startswith("/api/"): return self.api_get(p)
         self.send_error(404)
@@ -145,6 +233,15 @@ class Handler(BaseHTTPRequestHandler):
             if p.path=="/api/me":
                 if not u:return respond(self,401,{"error":"Oturum açılmalı"})
                 return respond(self,200,{"user":u,"role_name":ROLE_NAMES.get(u["role"],u["role"])})
+            if p.path=="/api/device-call-active":
+                token=parse_qs(p.query).get("token",[""])[0]
+                device=c.execute("SELECT * FROM classroom_devices WHERE device_token=? AND active=1",(token,)).fetchone()
+                if not device:return respond(self,401,{"error":"Sınıf bilgisayarı eşleştirilmemiş"})
+                c.execute("UPDATE classroom_devices SET last_seen=? WHERE id=?",(stamp(),device["id"]))
+                row=c.execute("""SELECT sc.id,sc.created_at,s.first_name,s.last_name,s.photo_data,cl.name classroom
+                    FROM student_calls sc JOIN students s ON s.id=sc.student_id LEFT JOIN classrooms cl ON cl.id=sc.classroom_id
+                    WHERE sc.classroom_id=? AND sc.status='Çağrılıyor' ORDER BY sc.id DESC LIMIT 1""",(device["classroom_id"],)).fetchone()
+                return respond(self,200,{"call":dict(row) if row else None,"classroom_id":device["classroom_id"]})
             if not u:return respond(self,401,{"error":"Oturum açılmalı"})
             if p.path=="/api/call-board":
                 if u["role"] not in ("admin","principal","vice_principal","teacher","announcer"):return respond(self,403,{"error":"Bu ekran yalnızca okul personeline açıktır"})
@@ -182,8 +279,8 @@ class Handler(BaseHTTPRequestHandler):
                   ORDER BY s.last_name,s.first_name""").fetchall()
                 rows=[dict(x) for x in q]
                 if u["role"]=="teacher":
+                    # Öğretmen yalnızca kendi sınıfındaki öğrencileri görür; sınıf listesi için kimlik alanı yetkili sınıf öğretmenine sunulur.
                     rows=[x for x in rows if x["classroom_id"]==u["classroom_id"]]
-                    for x in rows: x["tc_no"]=""
                 if u["role"]=="parent":
                     rows=[x for x in rows if c.execute("SELECT 1 FROM student_guardians WHERE student_id=? AND guardian_id=?",(x["id"],u.get("guardian_id"))).fetchone()]
                     for x in rows:
@@ -195,6 +292,9 @@ class Handler(BaseHTTPRequestHandler):
                 rows=[dict(x) for x in c.execute("SELECT cl.*,u.full_name teacher FROM classrooms cl LEFT JOIN users u ON u.id=cl.teacher_id WHERE cl.active=1 ORDER BY cl.name")]
                 if u["role"]=="teacher": rows=[x for x in rows if x["id"]==u["classroom_id"]]
                 return respond(self,200,rows)
+            if p.path=="/api/classroom-devices":
+                if u["role"] not in ("admin","principal","vice_principal"):return respond(self,403,{"error":"Sınıf bilgisayarı eşleştirmelerini yalnızca idare görüntüleyebilir"})
+                return respond(self,200,[dict(x) for x in c.execute("SELECT d.id,d.classroom_id,d.device_name,d.active,d.created_at,d.last_seen,cl.name classroom FROM classroom_devices d JOIN classrooms cl ON cl.id=d.classroom_id ORDER BY cl.name,d.id")])
             if p.path=="/api/guardians":
                 if not (self.allowed(u,"guardians") or self.allowed(u,"guardians_read")):return respond(self,403,{"error":"Yetkiniz yok"})
                 rows=[dict(x) for x in c.execute("""SELECT g.*,group_concat(s.first_name||' '||s.last_name, ', ') students
@@ -219,6 +319,10 @@ class Handler(BaseHTTPRequestHandler):
                 if u["role"]=="teacher":
                     allowed_ids={x["id"] for x in c.execute("SELECT id FROM students WHERE classroom_id=?",(u["classroom_id"],))}
                     rows=[x for x in rows if x.get("student_id") in allowed_ids]
+                return respond(self,200,rows)
+            if p.path=="/api/meeting-participants":
+                if u["role"] not in ("admin","principal","vice_principal","teacher"):return respond(self,403,{"error":"Yetkiniz yok"})
+                rows=[dict(x) for x in c.execute("SELECT u.id,u.full_name,u.role,COALESCE(NULLIF(sp.title,''),u.role) title FROM users u LEFT JOIN staff_profiles sp ON sp.user_id=u.id WHERE u.role IN ('principal','vice_principal','teacher') AND u.active=1 ORDER BY CASE u.role WHEN 'principal' THEN 0 WHEN 'vice_principal' THEN 1 ELSE 2 END,u.full_name")]
                 return respond(self,200,rows)
             if p.path=="/api/staff":
                 if u["role"] not in ("admin","principal","vice_principal","teacher"):return respond(self,403,{"error":"Yetkiniz yok"})
@@ -305,9 +409,36 @@ class Handler(BaseHTTPRequestHandler):
                 sid=secrets.token_urlsafe(32)
                 with LOCK: SESSIONS[sid]=row["id"]
                 return respond(self,200,{"ok":True,"user":{"id":row["id"],"full_name":row["full_name"],"role":row["role"],"guardian_id":row["guardian_id"]}},{"Set-Cookie":f"okul360={sid}; HttpOnly; SameSite=Lax; Path=/"})
+            if p.path=="/api/device-pair":
+                code=(d.get("pairing_code") or "").strip().upper()
+                device=c.execute("SELECT * FROM classroom_devices WHERE pairing_code=? AND active=1",(code,)).fetchone()
+                if not device:return respond(self,400,{"error":"Eşleştirme kodu geçersiz veya devre dışı"})
+                token=secrets.token_urlsafe(32)
+                c.execute("UPDATE classroom_devices SET device_token=?,device_name=?,last_seen=?,pairing_code=? WHERE id=?",(token,(d.get("device_name") or "Sınıf bilgisayarı")[:100],stamp(),secrets.token_hex(4).upper(),device["id"]))
+                return respond(self,200,{"ok":True,"token":token,"classroom":c.execute("SELECT name FROM classrooms WHERE id=?",(device["classroom_id"],)).fetchone()["name"]})
+            if p.path=="/api/device-call-ack":
+                token=(d.get("token") or "").strip(); cid=int(d.get("call_id") or 0)
+                device=c.execute("SELECT classroom_id FROM classroom_devices WHERE device_token=? AND active=1",(token,)).fetchone()
+                if not device:return respond(self,401,{"error":"Sınıf bilgisayarı eşleştirilmemiş"})
+                row=c.execute("SELECT classroom_id FROM student_calls WHERE id=? AND status='Çağrılıyor'",(cid,)).fetchone()
+                if not row or row["classroom_id"]!=device["classroom_id"]:return respond(self,404,{"error":"Bu sınıfta aktif çağrı bulunamadı"})
+                c.execute("UPDATE student_calls SET status='Teslim edildi',acknowledged_at=? WHERE id=?",(stamp(),cid))
+                return respond(self,200,{"ok":True})
             u=self.user()
             if not u:return respond(self,401,{"error":"Oturum açılmalı"})
             try:
+                if p.path=="/api/classroom-devices":
+                    if u["role"] not in ("admin","principal","vice_principal"):return respond(self,403,{"error":"Yetkiniz yok"})
+                    classroom_id=int(d.get("classroom_id") or 0)
+                    if not c.execute("SELECT 1 FROM classrooms WHERE id=? AND active=1",(classroom_id,)).fetchone():raise ValueError("Sınıf bulunamadı")
+                    code=secrets.token_hex(4).upper()
+                    cur=c.execute("INSERT INTO classroom_devices(classroom_id,device_name,pairing_code,created_at) VALUES(?,?,?,?)",(classroom_id,(d.get("device_name") or "Sınıf bilgisayarı")[:100],code,stamp()))
+                    log(c,u["id"],"create","classroom_device",cur.lastrowid)
+                    return respond(self,200,{"id":cur.lastrowid,"pairing_code":code})
+                if p.path.startswith("/api/classroom-devices/") and p.path.endswith("/disable"):
+                    if u["role"] not in ("admin","principal","vice_principal"):return respond(self,403,{"error":"Yetkiniz yok"})
+                    did=int(p.path.split("/")[3]);c.execute("UPDATE classroom_devices SET active=0,device_token=NULL WHERE id=?",(did,));log(c,u["id"],"disable","classroom_device",did)
+                    return respond(self,200,{"ok":True})
                 if p.path=="/api/call-group":
                     if u["role"] not in ("admin","principal","vice_principal","announcer"):return respond(self,403,{"error":"Öğrenci gruplarını yalnızca idare düzenleyebilir"})
                     sid=int(d.get("student_id") or 0); group=d.get("session_name") or ""
@@ -335,7 +466,7 @@ class Handler(BaseHTTPRequestHandler):
                 if p.path=="/api/school-settings":
                     if u["role"] not in ("admin","principal","vice_principal","teacher"):return respond(self,403,{"error":"Okul bilgilerini düzenleme yetkiniz yok"})
                     name=(d.get("school_name") or "").strip(); year=(d.get("education_year") or "").strip(); logo=d.get("logo_data") or ""
-                    if len(logo)>2200000:raise ValueError("Logo dosyası çok büyük. 1,5 MB altında bir görsel seçin.")
+                    if len(logo)>2500000:raise ValueError("Logo dosyası çok büyük. 1,5 MB altında bir görsel seçin.")
                     c.execute("INSERT INTO school_settings(id,school_name,education_year,logo_data) VALUES(1,?,?,?) ON CONFLICT(id) DO UPDATE SET school_name=excluded.school_name,education_year=excluded.education_year,logo_data=excluded.logo_data",(name,year,logo))
                     log(c,u["id"],"update","school_settings",1);return respond(self,200,{"ok":True})
                 if p.path=="/api/change-password":
@@ -489,6 +620,22 @@ class Handler(BaseHTTPRequestHandler):
         if not u:return respond(self,401,{"error":"Oturum açılmalı"})
         try:d=self.body()
         except Exception as e:return respond(self,400,{"error":str(e)})
+        if p.path.startswith("/api/observations/") and p.path.rsplit("/",1)[-1].isdigit():
+            if not (self.allowed(u,"observations") or self.allowed(u,"observations_own")):return respond(self,403,{"error":"Yetkiniz yok"})
+            oid=int(p.path.rsplit("/",1)[-1])
+            with db() as c:
+                old=c.execute("SELECT * FROM observations WHERE id=?",(oid,)).fetchone()
+                if not old:return respond(self,404,{"error":"Gözlem bulunamadı"})
+                if u["role"]=="teacher":
+                    st=c.execute("SELECT classroom_id FROM students WHERE id=?",(old["student_id"],)).fetchone()
+                    if not st or st["classroom_id"]!=u["classroom_id"]:return respond(self,403,{"error":"Bu gözlemi düzenleme yetkiniz yok"})
+                fields=["day","area","title","detail","next_step"]
+                sets=[];vals=[]
+                for k in fields:
+                    if k in d:sets.append(k+"=?");vals.append(d[k])
+                if sets:c.execute("UPDATE observations SET "+",".join(sets)+" WHERE id=?",vals+[oid])
+                log(c,u["id"],"update","observation",oid)
+            return respond(self,200,{"ok":True})
         if p.path.startswith("/api/students/"):
             if not self.allowed(u,"students"):return respond(self,403,{"error":"Yetkiniz yok"})
             sid=int(p.path.rsplit("/",1)[-1])
