@@ -1,0 +1,8 @@
+OKUL360 25.8.3 TEST KURULUMU
+1. ZIP'i yeni bir kaynak klasörüne çıkarın.
+2. BUILD_OKUL360_VE_ANONS.bat dosyasını çalıştırın.
+3. Başarılı olunca BUILD_KURULUM_EXE.bat dosyasını çalıştırın.
+4. Oluşan installer_output\Okul360_Tek_Kurulum_25_8_3_TEST.exe dosyasını çalıştırın.
+5. Kurulum hedefi C:\Okul360_25_8_2_Test klasörüdür.
+
+Bu paket test içindir; mevcut C:\Okul360 okul kurulumuna yüklemeyin. İnternet üzerinden güncelleme sunucusu henüz bağlı değildir.

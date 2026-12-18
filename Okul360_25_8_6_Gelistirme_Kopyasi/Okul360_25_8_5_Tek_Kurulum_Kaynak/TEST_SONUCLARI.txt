@@ -1,0 +1,25 @@
+OKUL360 2026-12-15 GÜNLÜK İŞLEYİŞ MODÜLLERİ TESTİ
+- Python app.py derleme kontrolü: BAŞARILI (py_compile)
+- Ön yüz JavaScript sözdizimi kontrolü: BAŞARILI (node --check)
+- Temiz test klasöründe ilk veritabanı kurulumu: BAŞARILI
+- school_tools tablosu oluşturulması: BAŞARILI
+- Aralık 2026 sabahçı menüsü: 23 gün yüklendi
+- Aralık 2026 öğlenci menüsü: 23 gün yüklendi
+- Aralık 2026 nöbet çizelgesi: 23 okul günü yüklendi
+- Oturum açma ve school_tools okuma/yazma API testi: BAŞARILI
+
+NOTLAR
+- Testler temiz/geçici veritabanında yapılmıştır; kullanıcının mevcut okul veritabanına erişilmemiştir.
+- Okul bilgisayarlarında gerçek kullanım, yazdırma görünümü, dosya ekleme ve kullanıcı rolleriyle kabul testi ayrıca yapılmalıdır.
+- Toplu Word/Excel öğrenci içe aktarma bu pakete dahil değildir; ayrı geliştirme adımıdır.
+
+
+OKUL360 25.7 EK MODÜL TESTLERİ
+- app.py py_compile: BAŞARILI
+- Okul360_Anons_Alicisi.py py_compile: BAŞARILI
+- static/index.html JavaScript node --check: BAŞARILI
+- Geçici veritabanında ziyaretçi tablosu ve cihaz kimliği geçişleri: BAŞARILI
+- HTTP API cihaz keşfi / tek kullanımlık kod / token eşleştirme / heartbeat: BAŞARILI
+- HTTP API ziyaretçi kaydı / çoklu personel bildirimi / personel yanıtı / tarih aralığı raporu / çıkış saati: BAŞARILI
+- Gerçek Windows EXE ve Inno Setup derlemesi: BU ORTAMDA YAPILAMADI
+- Gerçek okul yerel ağı ve tarayıcı kapalıyken bildirim: HENÜZ TEST EDİLMEDİ

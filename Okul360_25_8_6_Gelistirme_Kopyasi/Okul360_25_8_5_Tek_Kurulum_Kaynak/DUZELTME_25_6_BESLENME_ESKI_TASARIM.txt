@@ -1,0 +1,1 @@
+Okul360 25.6 – Beslenme listesi görünümü 25.4 sürümündeki eski tasarımına geri döndürüldü. Nöbet çizelgesindeki 25.5 yazdırma düzeni korundu. Beslenme menüsünün kayıt ve yetki işlevleri değiştirilmedi.

@@ -1,0 +1,48 @@
+OKUL360 - OKUL ÖNCESİ LAN SÜRÜMÜ KAPSAMI
+
+BU PAKETTE BULUNANLAR
+- Öğrenci merkezi kayıt ve Öğrenci360 birleşik dosyası
+- Veli-öğrenci çoklu bağlantı altyapısı
+- Sınıf ve öğretmen ataması
+- Günlük devam takibi
+- Okul öncesi gelişim alanlarına göre bireysel gözlem
+- Öğrenci ve tarih aralığına bağlı gelişim raporu taslağı ve rapor arşivi
+- Doldurulabilir görüşme/etkinlik/olay/izin/genel form kayıtları
+- Düzenlenebilir okul öncesi belge şablonları
+- Belge ve rapor yazdırma/PDF çıktısı
+- Uygulama içi onay/ret karar izi
+- Veli portalı ve bağlı çocuk sınırlandırması
+- İzin/tercih kayıtları, veri sahibi başvuruları, erişim olayları
+- Ayarlanabilir otomatik yedekleme ve elle yedek
+- Aynı yerel ağ üzerinden ortak kullanım
+
+TEKNİK SINIRLAR / ÜRETİM ÖNCESİ GEREKENLER
+- HTTPS/TLS, ağ segmentasyonu ve bağımsız güvenlik testi
+- Şifreli veritabanı ve şifreli yedekleme
+- Başarısız giriş sınırlaması ve çok faktörlü kimlik doğrulama
+- Oturumların kalıcı ve güvenli yönetimi
+- Kurum bazlı çoklu kiracı mimarisi gerekiyorsa ayrıca geliştirme
+- Nitelikli elektronik imza entegrasyonu (yetkili sağlayıcı ve hukuki süreç gerektirir)
+- Kurumun güncel resmî belge şablonlarıyla doğrulama
+- Saklama-imha takvimi ve otomatik imha/anonimleştirme süreçleri
+- MEB/e-Okul entegrasyonu (resmî API ve izin olmadan yapılmaz)
+
+Bu sürüm, iş akışlarını ve modülleri test etmek için genişletilmiş LAN uygulamasıdır; resmi
+kurum ortamında güvenlik onayı alınmış nihai ürün olarak sunulmamaktadır.
+
+YENİ MODÜLLER
+- Öğrenci kaydı düzenleme, veli bilgilerinin öğrenciyle bağlantılı güncellenmesi ve öğrenci fotoğrafı
+- Öğrenci dosyası kapağı ve sırtlığı çıktıları
+- Sınıf bazlı toplu gezi veli izin listesi; veli adı, telefon, izin ve imza alanları
+- Gezi planı ve gezi tutanağı çıktısı; öğretmen/idareci imza alanları
+- Toplantı kayıtları, gündem, katılımcılar, kararlar, tutanak düzenleme ve otomatik personel imza satırları
+- Öğretmen/personel özlük, iletişim, adres, öğrenim, görev ve sınıf ilişkilendirmesi
+- Anekdot, sosyal-duygusal, dil, motor gelişim, veli görüşme ve gezi tutanağı şablonları
+- Kaydedilmiş form ve belgeleri yeniden açıp düzenleme
+
+YENİ GÜNLÜK İŞLEYİŞ MODÜLLERİ (2026-12-15)
+- Aylık Planlar arşivi; öğretmen bazlı dosya ekleme, idarenin paylaşılan planları görüntülemesi.
+- Ana sayfada aylık plan hatırlatması ve günlük nöbetçi öğretmen kayan yazısı.
+- Nöbet Çizelgesi: ay ve hafta içi günleri, sabah/öğle ayrı öğretmen seçimi, kaydetme, paylaşma, yazdırma ve görev maddeleri/onay alanı.
+- Beslenme Menüsü: sabahçı/öğlenci ayrı aylık liste, yiyecek kataloğu, yiyecek ekleme, kaydetme ve yazdırma; aşçı ve müdür yardımcısı imza alanları.
+- İlk kurulum örnekleri: Aralık 2026 kullanıcı menüleri ve nöbet çizelgesi; mevcut kayıtları ezmeden eklenir.

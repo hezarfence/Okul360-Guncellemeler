@@ -1,0 +1,17 @@
+OKUL ÖNCESİ BELGE ŞABLONLARI VE ONAY SÜREÇLERİ
+
+Başlangıç şablonları:
+- Veli Görüşme Tutanağı
+- Öğrenci Bilgi Formu
+- Çocuk Teslim Yetkilendirme Formu
+- Gelişim Gözlem Formu
+
+Şablonlar veritabanında saklanan düzenlenebilir taslaklardır. Kurumun güncel resmî formu
+ile karşılaştırılmadan resmî belge olarak sunulamaz. Kurum adı, logo, sayı, tarih, imza alanı,
+mevzuat dayanağı ve zorunlu alanlar yetkili idarece uyarlanmalıdır.
+
+Onay akışı:
+- İdari kullanıcı kayıt türü ve kayıt numarasıyla onay talebi açar.
+- Yetkili müdür/sistem yöneticisi onaylar veya reddeder.
+- Karar, kararı veren hesap, tarih ve notla kayıt altına alınır.
+- Bu kayıt bir elektronik imza değildir. Nitelikli elektronik imza ve ıslak imza yerine geçmez.

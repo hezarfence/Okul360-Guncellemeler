@@ -1,0 +1,31 @@
+OKUL360 25.8 - KAYNAK GUNCELLEME NOTLARI
+
+Bu paket 25.7 kaynak kodu uzerinde yapilan ilk gercek kod degisikliklerini icerir.
+
+1) Yedekleme
+- Otomatik yedekleme varsayilan olarak acik hale getirildi.
+- Her 24 saatte bir zamanlanmis yedek olusturulur.
+- Yedek, SQLite tutarli veritabani goruntusunu ve data klasorundeki diger dosyalari ZIP arsivinde toplar.
+- BASE altindaki uploads, documents, photos ve files klasorleri varsa arsive eklenir.
+- Saklama adedi backup_settings.keep_count degerine gore uygulanir.
+
+2) Sinif fotograf panosu
+- Sinif listesi penceresinin ustune en fazla 20 ogrencilik fotograf panosu eklendi.
+- Masaustu gorunumunde 10 sutun, iki siraya kadar duzen kullanilir.
+- Fotograf veya ogrenci adi tiklaninca ogrenci kaydina gecis denenir.
+- Fotograf yoksa varsayilan avatar gorunur.
+
+3) Yazdirma
+- Genel yazdirma kurallarina tablo satirlarini bolmeme ve baslik satirini sayfalarda tekrarlama kurallari eklendi.
+
+DOGRULAMA
+- app.py Python derleme kontrolu basarili.
+- static/index.html JavaScript node --check kontrolu basarili.
+- Bu kaynak paketi icin Windows EXE/kurulum derlemesi bu ortamda yapilmamistir.
+- Gercek veriyle geri yukleme ve okul LAN testi henuz yapilmamistir.
+
+ONEMLI
+- Bu, kullanicinin tum isteklerinin tamamlandigi nihai paket degildir.
+- Ortak belge arşivi, ogretmen-idare dosya akis modulu, Excel/Word ogrenci aktarimi,
+  yemek menusu tema secenekleri, ogretmen temel hesap duzenleme ve dogal TTS secimi
+  sonraki kodlama adimlarinda tamamlanmalidir.

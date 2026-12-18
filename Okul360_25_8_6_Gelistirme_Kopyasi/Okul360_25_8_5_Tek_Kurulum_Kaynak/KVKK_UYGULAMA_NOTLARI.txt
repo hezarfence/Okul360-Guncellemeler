@@ -1,0 +1,23 @@
+OKUL360 - KVKK VE GÜVENLİK UYGULAMA NOTLARI
+
+Uygulama içindeki teknik kontroller:
+1. Kullanıcı parolaları düz metin saklanmaz; PBKDF2-HMAC-SHA256 ve rastgele salt kullanılır.
+2. Öğretmen yalnızca atanmış sınıfın öğrenci kayıtlarını görebilir ve bu sınıfa kayıt girebilir.
+3. Veli hesabı yalnızca student_guardians ilişkisindeki çocuk kayıtlarına erişir.
+4. Öğrenci, devam, gözlem, form ve belge verileri tekil öğrenci kaydıyla ilişkilidir.
+5. Kayıt işlemleri ve API okuma işlemleri erişim/güvenlik olayları olarak kaydedilir.
+6. İzin/tercih kayıtları ile veri sahibi başvuruları tarih ve kullanıcı bilgisiyle tutulur.
+7. Öğrenci verisi dışa aktarma API'si idari rollere sınırlandırılmıştır.
+8. Otomatik yedekleme aralığı ve saklanacak yedek sayısı yapılandırılabilir.
+
+KURUM TARAFINDAN TAMAMLANMASI GEREKENLER:
+- Veri sorumlusu, veri işleyen, işleme amaçları ve her veri alanının hukuki sebebi belirlenmeli.
+- Çocuk ve veli aydınlatma metinleri hukuk/KVKK sorumlusu tarafından hazırlanmalı.
+- Açık rıza gereken işlemler diğer hukuki sebeplerden ayrılmalı; rıza özgür iradeyle alınmalı.
+- Saklama ve imha süreleri veri kategorisi bazında belirlenmeli; otomatik imha bu sürümde yok.
+- Sunucu işletim sistemi erişimi, yedek erişimi ve fiziksel erişim yetkileri sınırlandırılmalı.
+- HTTPS/TLS, ağ segmentasyonu, güncel güvenlik duvarı ve düzenli zafiyet testi kurulmalı.
+- Olay müdahale, ihlal bildirimi, veri sahibi başvurusu ve yedekten dönüş prosedürleri yazılmalı.
+- Gerçek veri öncesi yetki testleri, yedekten geri dönüş tatbikatı ve bağımsız güvenlik incelemesi yapılmalı.
+
+Bu doküman hukuki görüş veya KVKK uygunluk belgesi değildir.

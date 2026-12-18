@@ -1,0 +1,14 @@
+OKUL360 25.3 - BESLENME / NOBET SAYFA ACILIS DUZELTMESI
+
+Tespit edilen asil hata:
+render() fonksiyonunda genel sayfa API istegi, Beslenme Menusu ve Nobet Cizelgesi ozel ekran kodlarindan once calisiyordu. Bu nedenle /api/meal-menu ve /api/duty-roster gibi tanimsiz adreslere istek gidiyor ve ekran Bulunamadi hatasina dusuyordu.
+
+Duzeltme:
+- duty-roster ve meal-menu ekranlari genel API isteginden once ele aliniyor.
+- Mudur ve mudur yardimcisi yetkileri korunmustur.
+- Sunucu EXE'si bu kaynaklardan yeniden derlenmelidir.
+
+Derleme:
+BUILD_KURULUM_EXE.bat calistirilir.
+
+Not: Bu paket kaynak duzeltmesidir; Windows EXE derlemesi ve okul aginda calisma testi kullanici bilgisayarinda yapilmalidir. Mevcut data\okul360.db dosyasini silmeyin.

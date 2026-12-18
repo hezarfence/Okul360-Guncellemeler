@@ -1,0 +1,6 @@
+OKUL360 25.8.5
+- Eski veritabanı classroom_id uyumluluk geçişi eklendi.
+- Tek tıkla Windows EXE + Inno Setup derleme dosyası eklendi.
+- Ana sunucu oturum açılışında otomatik başlatma kısayolu eklendi.
+- 25.8.3 vardiya, okul bilgisi, çıkış ve aktarım geri alma düzeltmeleri korunmuştur.
+- Bu paket test sürümüdür; gerçek okul ağı ve Windows kurulum testi gerektirir.

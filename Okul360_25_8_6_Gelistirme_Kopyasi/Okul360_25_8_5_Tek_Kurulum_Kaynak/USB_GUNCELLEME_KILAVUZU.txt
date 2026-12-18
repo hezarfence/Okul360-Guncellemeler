@@ -1,0 +1,42 @@
+OKUL360 25.8.5 - USB GÜNCELLEME VE YEDEKLEME ARAÇLARI
+
+BU PAKETİN AMACI
+- Yeni sürümün USB üzerinden güvenli biçimde kurulmasına yardımcı olmak.
+- Güncellemeden hemen önce veritabanı ve kullanıcı dosyalarının tam ZIP yedeğini almak.
+- data, backups, uploads, documents, photos ve files klasörlerini güncelleme dosyalarının dışında tutmak.
+
+A) YENİ SÜRÜMÜ USB'YE HAZIRLAMA (geliştirici/yeni sürüm hazırlayan bilgisayarda)
+1. Yeni sürümün Windows derlemesini oluşturun.
+2. dist içindeki Okul360 klasörünü seçmek için USB_PAKET_HAZIRLA.bat dosyasını çalıştırın.
+3. Sürüm numarasını girin (ör. 25.8.6).
+4. ZIP dosyasını oluşturup USB belleğe kaydedin.
+5. USB paketinin içeriği uygulama dosyalarıdır; gerçek okul veritabanı ve yedekler pakete alınmaz.
+
+B) OKULDA GÜNCELLEME (yalnızca ANA SUNUCU bilgisayarında)
+1. Okul360'ı kullanan herkese kısa süreli bakım yapılacağını bildirin.
+2. USB belleği ana sunucu bilgisayarına takın.
+3. Bu araç klasörünü ana bilgisayara kopyalayın veya USB_GUNCELLE.bat dosyasını çalıştırın.
+4. Güncelleme ZIP dosyasını seçin.
+5. Kurulu Okul360 ana klasörünü seçin (ör. C:\Okul360 veya kurulumda seçilen klasör).
+6. Araç, önce backups klasörüne tam yedek alır, sonra Okul360.exe süreçlerini kapatır ve yalnızca izin verilen uygulama dosyalarını günceller.
+7. İşlem bitince sunucuyu başlatma sorusuna yanıt verin; sınıf bilgisayarları sunucuya tekrar bağlanır.
+
+C) SINIF BİLGİSAYARLARI
+- Sunucu güncellemesi sınıf bilgisayarlarındaki anons alıcısını güncellemez.
+- Sınıf alıcısının yeni EXE'si için ayrıca sınıf alıcısı paketi hazırlayıp o bilgisayarda, hedef olarak AnonsAlicisi klasörünü seçerek güncelleyin.
+- Sınıf PC eşleştirmeleri ve token ayarları ayrı kullanıcı profili/APPDATA alanında tutulur; bu araç bunlara dokunmaz.
+
+D) OTOMATİK YEDEKLEME
+- 25.8.5 app.py içinde otomatik yedekleme zamanlayıcısı mevcuttur.
+- İlk açılışta backup_settings etkin=1, aralık=24 saat, saklama=30 yedek olarak ayarlanır.
+- Sunucu uygulaması çalışır durumda olduğu sürece zamanlayıcı her dakika kontrol eder; süre dolduğunda tutarlı SQLite yedeği ve data/ek dosyalar ile uploads/documents/photos/files klasörlerini ZIP'e alır.
+- Yönetim ve Güvenlik > Otomatik Yedekleme ekranından ayarlanır.
+- Ek manuel tam yedek için Okul360 ana klasöründeki YEDEK_AL.bat kullanılabilir; bu sürümde YEDEK_AL.py artık yalnızca veritabanını değil, ilgili kullanıcı dosyalarını da tam ZIP olarak yedekler.
+
+GÜVENLİK / SINIRLAR
+- Güncelleme öncesi yedek otomatik alınır. Yine de ilk denemeyi okulun canlı sunucusunda değil, mümkünse test kopyasında yapın.
+- Araç veritabanı şemasını güncellemez; yeni sürümün kendi güvenli migration kodu olmalıdır.
+- Güncelleme paketi, yeni derleme klasöründen hazırlanmalıdır. Kaynak ZIP'i doğrudan USB_GUNCELLEME aracına vermeyin.
+- Güncelleme esnasında uygulama kısa süreli kapanır; bu sırada sınıf anonsları çalışmaz.
+- Yedek ZIP'leri öğrenci/veli kişisel verileri içerir. USB belleği güvenli saklayın.
+- Bu yardımcı araçlar 25.8.5 kaynakları üzerinde hazırlanmıştır; okulun Windows bilgisayarında test edilmeden canlı veriye uygulanmamalıdır.

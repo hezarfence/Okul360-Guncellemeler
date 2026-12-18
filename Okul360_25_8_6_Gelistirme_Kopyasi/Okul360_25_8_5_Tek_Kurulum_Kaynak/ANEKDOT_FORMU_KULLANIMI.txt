@@ -1,0 +1,11 @@
+OKUL360 - ANEKDOT KAYIT FORMU
+
+Formlar bölümünde "+ Anekdot Kayıt Formu" düğmesini kullanın.
+Öğrenciyi seçin, tarihi belirleyin ve gözlenen mekân, gözlenen durum,
+gözlenen beceriler ile gözlemcinin genel değerlendirmesi alanlarını doldurun.
+Kaydettiğinizde örnek form düzeninde önizleme açılır.
+Önizleme ekranından Belgeyi yazdır / PDF düğmesiyle çıktı alabilir,
+Belgeyi düzenle düğmesiyle kaydı yeniden açabilirsiniz.
+
+Form öğrenci kaydıyla ilişkilendirilir. Gerçek çocuk verilerini kullanmadan önce
+kurumunuzun veri güvenliği ve KVKK süreçlerini tamamlayın.
