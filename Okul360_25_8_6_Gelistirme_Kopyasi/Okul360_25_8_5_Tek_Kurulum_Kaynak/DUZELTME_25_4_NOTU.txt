@@ -1,5 +1,0 @@
-OKUL360 25.4 - BESLENME / NÖBET JAVASCRIPT DEĞİŞKEN DÜZELTMESİ
-
-25.3 sürümünde toolMonth, toolGroup ve selectedMenuDay değişkenleri kullanılıyor ancak global kapsamda tanımlanmamıştı. Bu nedenle ilgili sayfalar açılırken toolMonth is not defined hatası oluşuyordu. Üç değişken de global kapsamda başlangıç değerleriyle tanımlandı. Kaynak ve dist içindeki arayüzler eşitlendi.
-
-Kurulumdan önce mevcut data klasörünün yedeğini alın. Eski sunucu sürecini kapatıp yeni derlemeyi başlatın.
