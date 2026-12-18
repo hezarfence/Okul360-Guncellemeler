@@ -1,0 +1,14 @@
+OKUL360 – ÖĞRETMEN DOSYASI KAPAĞI
+
+Personel / Öğretmen Bilgileri sayfasında “Dosya kapağı” düğmesine basın.
+Altı tasarım arasından seçim yapın:
+1. Neşeli sınıf (mavi)
+2. Botanik pastel (yeşil)
+3. Renk patlaması (sarı/mercan)
+4. Gökkuşağı (lila)
+5. Modern kara tahta (sıcak krem)
+6. Masalsı okul (mavi/yeşil)
+
+Ad-soyad, görev, branş ve sınıf bilgileri personel kaydından otomatik gelir. Eğitim-öğretim yılı kapakta doldurulabilir bırakılmıştır. Okul adı ve logo alanları bu sürümde yer tutucudur; fotoğraf alanı yazdırılan kapakta fotoğraf yapıştırılması/yüklenmesi için ayrılmıştır.
+
+Önizleme ekranından “Belgeyi yazdır / PDF” ile çıktı alınabilir.
